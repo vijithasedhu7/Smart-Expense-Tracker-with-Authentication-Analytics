@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+body { background:#f4f6f9; }
+.sidebar {
+    height:100vh;
+    background:#111827;
+    color:white;
+    padding:20px;
+}
+.card { border-radius:15px; }
+
+.dark-mode {
+    background: #0f172a !important;
+    color: white !important;
+}
+
+.dark-mode .card {
+    background: #1e293b;
+    color: white;
+}
+
+.dark-mode .table {
+    color: white;
+}
+
+.dark-mode .sidebar {
+    background: #020617;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+<div class="row">
+
+<!-- Sidebar -->
+<div class="col-md-2 sidebar">
+    <h4>💳 FinTrack</h4>
+    <hr>
+    <p>Dashboard</p>
+    <a href="/logout" class="btn btn-danger w-100">Logout</a>
+</div>
+
+<!-- Main -->
+<div class="col-md-10 p-4">
+
+<h2>Dashboard</h2>
+<button onclick="toggleDark()" class="btn btn-outline-dark">
+    🌙 Toggle Dark Mode
+</button>
+
+<!-- Total Card -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 shadow">
+            <h6>Total Spending</h6>
+            <h3>₹{{ total }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Budget Alert -->
+{% if alert %}
+<div class="alert alert-danger">
+    ⚠️ Budget exceeded!
+</div>
+{% endif %}
+
+<!-- Add Expense -->
+<div class="card p-3 shadow mb-4">
+<form method="POST" action="/add" class="row g-2">
+    <div class="col-md-3">
+        <input type="number" name="amount" class="form-control" placeholder="Amount" required>
+    </div>
+
+    <!-- Category Dropdown -->
+    <div class="col-md-3">
+        <select name="category" class="form-control">
+            <option>Food</option>
+            <option>Travel</option>
+            <option>Shopping</option>
+            <option>Bills</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <input type="date" name="date" class="form-control" required>
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Add</button>
+    </div>
+</form>
+</div>
+
+<!-- Table -->
+<div class="card p-3 shadow mb-4">
+<table class="table table-hover">
+<thead>
+<tr>
+<th>Category</th>
+<th>Amount</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+{% for e in expenses %}
+<tr>
+<td>{{ e.category }}</td>
+<td>₹{{ e.amount }}</td>
+
+<td>
+    <a href="/edit/{{ e.id }}" class="btn btn-warning btn-sm">
+        <i class="bi bi-pencil"></i>
+    </a>
+    <a href="/delete/{{ e.id }}" class="btn btn-danger btn-sm">
+        <i class="bi bi-trash"></i>
+    </a>
+</td>
+
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<!-- Charts -->
+<div class="row">
+
+<div class="col-md-6">
+<div class="card p-3 shadow">
+<h6>Category Breakdown</h6>
+<canvas id="pieChart"></canvas>
+</div>
+</div>
+
+<div class="col-md-6">
+<div class="card p-3 shadow">
+<h6>Monthly Spending</h6>
+<canvas id="barChart"></canvas>
+</div>
+</div>
+
+</div>
+
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+var labels = JSON.parse('{{ labels | tojson | safe }}');
+var data = JSON.parse('{{ data | tojson | safe }}');
+
+if (!labels.length){
+    labels=["No Data"];
+    data=[1];
+}
+
+// Pie Chart
+new Chart(document.getElementById('pieChart'), {
+    type:'pie',
+    data:{ labels:labels, datasets:[{data:data}] }
+});
+
+// Bar Chart
+new Chart(document.getElementById('barChart'), {
+    type:'bar',
+    data:{
+        labels:labels,
+        datasets:[{label:'Spending', data:data}]
+    }
+});
+</script>
+<script>
+function toggleDark(){
+    document.body.classList.toggle("dark-mode");
+}
+</script>
+
+</body>
+</html>
